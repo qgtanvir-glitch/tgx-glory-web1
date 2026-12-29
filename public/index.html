@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>GTR GLORY BOT — Free Fire Guild Glory Management</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Login Screen -->
+  <section id="login" class="login-screen">
+    <div class="login-card">
+      <div class="logo">
+        <div class="logo-mark">G</div>
+        <div>
+          <h1>GTR GLORY BOT</h1>
+          <p>Free Fire Guild Glory Management</p>
+        </div>
+      </div>
+      <form id="login-form">
+        <label>Username<input name="username" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+        <div id="login-error" class="error"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- App Shell -->
+  <div id="shell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-mark">G</div>
+        <div>
+          <div class="brand-name">GTR GLORY BOT</div>
+          <div class="brand-sub">AI Automation Suite</div>
+        </div>
+      </div>
+      <nav>
+        <button data-page="dashboard" class="nav-btn active">📊 Dashboard</button>
+        <button data-page="bots" class="nav-btn">🤖 Bot Management</button>
+        <button data-page="guilds" class="nav-btn">🏰 Guild Management</button>
+        <button data-page="matches" class="nav-btn">🎯 Match History</button>
+        <button data-page="glory" class="nav-btn">✨ Glory Statistics</button>
+        <button data-page="ai" class="nav-btn">🧠 AI Command Center</button>
+        <button data-page="render" class="nav-btn">☁️ Render API</button>
+        <button data-page="activity" class="nav-btn">📡 Live Activity</button>
+        <button data-page="admin" class="nav-btn">⚙️ Admin Panel</button>
+        <button data-page="settings" class="nav-btn">🛠️ System Settings</button>
+      </nav>
+      <button id="logout" class="btn btn-ghost logout">Logout</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menu-toggle" class="menu-toggle">☰</button>
+        <h2 id="page-title">Dashboard</h2>
+        <div class="live-dot" title="Live updates via Socket.IO">
+          <span></span> Live
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="grid stats-grid">
+          <div class="card stat"><div class="stat-label">Bot</div><div class="stat-value" id="d-bot-name">—</div><div class="stat-sub" id="d-bot-status">—</div></div>
+          <div class="card stat"><div class="stat-label">Total Glory</div><div class="stat-value glow" id="d-total-glory">0</div></div>
+          <div class="card stat"><div class="stat-label">Total Matches</div><div class="stat-value" id="d-total-matches">0</div></div>
+          <div class="card stat"><div class="stat-label">Daily Matches</div><div class="stat-value" id="d-daily-matches">0</div></div>
+          <div class="card stat"><div class="stat-label">Weekly Glory</div><div class="stat-value" id="d-weekly-glory">0</div></div>
+          <div class="card stat"><div class="stat-label">Monthly Glory</div><div class="stat-value" id="d-monthly-glory">0</div></div>
+          <div class="card stat"><div class="stat-label">Guilds</div><div class="stat-value" id="d-guild-count">0</div></div>
+          <div class="card stat"><div class="stat-label">Server</div><div class="stat-value" id="d-server-status">—</div><div class="stat-sub" id="d-uptime">—</div></div>
+          <div class="card stat"><div class="stat-label">AI Status</div><div class="stat-value" id="d-ai-status">—</div></div>
+          <div class="card stat"><div class="stat-label">Render API</div><div class="stat-value" id="d-render-status">—</div></div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <div id="d-activity" class="activity-list"><div class="empty">No activity yet. Start a bot or record a match.</div></div>
+        </div>
+      </section>
+
+      <!-- BOTS -->
+      <section class="page" id="page-bots">
+        <div class="card">
+          <h3>Create Bot</h3>
+          <form id="bot-form" class="row-form">
+            <input name="name" placeholder="Bot Name" required>
+            <input name="avatar_url" placeholder="Avatar URL (optional)">
+            <button class="btn btn-primary">Add Bot</button>
+          </form>
+        </div>
+        <div class="card"><h3>Your Bots</h3><div id="bots-list" class="list"></div></div>
+      </section>
+
+      <!-- GUILDS -->
+      <section class="page" id="page-guilds">
+        <div class="card">
+          <h3>Add Guild</h3>
+          <form id="guild-form" class="row-form">
+            <input name="guild_id" placeholder="Guild ID (required)" required>
+            <input name="name" placeholder="Guild Name">
+            <input name="member_count" type="number" placeholder="Members" min="0">
+            <button class="btn btn-primary">Add Guild</button>
+          </form>
+        </div>
+        <div class="card"><h3>Guilds</h3><div id="guilds-list" class="list"></div></div>
+      </section>
+
+      <!-- MATCHES -->
+      <section class="page" id="page-matches">
+        <div class="card">
+          <h3>Record Match</h3>
+          <form id="match-form" class="row-form">
+            <select name="guild_id" id="match-guild-select" required></select>
+            <input name="map_name" placeholder="Map (Bermuda, ranked, etc.)">
+            <input name="placement" type="number" min="1" max="10" placeholder="Placement 1-10">
+            <input name="kills" type="number" min="0" placeholder="Kills">
+            <input name="glory_earned" type="number" min="0" placeholder="Glory (blank = auto)">
+            <button class="btn btn-primary">Record Match</button>
+          </form>
+          <p class="hint">Leave Glory blank to auto-calculate from placement + kills using the Free Fire squad formula (base placement + 5 per kill).</p>
+        </div>
+        <div class="card"><h3>Match History</h3><div id="matches-list" class="list"></div></div>
+      </section>
+
+      <!-- GLORY STATS -->
+      <section class="page" id="page-glory">
+        <div class="card"><h3>Glory Graph</h3><div id="glory-chart" class="chart"><div class="empty">Record matches to see the glory trend graph.</div></div></div>
+        <div class="card"><h3>Guild Leaderboard</h3><div id="leaderboard" class="list"></div></div>
+      </section>
+
+      <!-- AI -->
+      <section class="page" id="page-ai">
+        <div class="card">
+          <h3>AI Assistant</h3>
+          <p class="hint">Uses real database data as ground truth. Requires AI_API_KEY on server.</p>
+          <div id="ai-chat" class="chat"></div>
+          <form id="ai-form" class="row-form">
+            <input name="prompt" placeholder="Ask about glory, matches, guilds..." required>
+            <button class="btn btn-primary">Send</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div class="row-form">
+            <button class="btn btn-secondary" data-ai="Provide a performance report for the top guild based on real data.">Performance Report</button>
+            <button class="btn btn-secondary" data-ai="Analyze the last 20 matches and identify patterns.">Activity Analysis</button>
+            <button class="btn btn-secondary" data-ai="Summarize server health and recommend optimizations.">Server Health</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RENDER -->
+      <section class="page" id="page-render">
+        <div class="card">
+          <h3>Render API Status</h3>
+          <div id="render-status" class="render-box">Loading…</div>
+          <p class="hint">Render API keys are stored only in server environment variables. Never sent to the browser.</p>
+          <div class="row-form">
+            <button class="btn btn-secondary" id="r-refresh">Refresh Status</button>
+            <button class="btn btn-secondary" id="r-start">Start Service</button>
+            <button class="btn btn-secondary" id="r-stop">Stop Service</button>
+            <button class="btn btn-secondary" id="r-restart">Restart Service</button>
+            <button class="btn btn-primary" id="r-deploy">Deploy Service</button>
+          </div>
+        </div>
+        <div class="card"><h3>Metrics</h3><div id="render-metrics" class="metrics-box">—</div></div>
+        <div class="card"><h3>Recent Deploys</h3><div id="render-deploys" class="list"></div></div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="page" id="page-activity">
+        <div class="card">
+          <h3>Live Activity Feed</h3>
+          <div class="row-form">
+            <button class="btn btn-secondary" id="a-refresh">Refresh</button>
+            <button class="btn btn-ghost" id="a-clear">Clear Logs</button>
+          </div>
+          <div id="activity-feed" class="activity-list"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <section class="page" id="page-admin">
+        <div class="card"><h3>Overview</h3><div id="admin-overview" class="metrics-box">—</div></div>
+        <div class="card">
+          <h3>Database</h3>
+          <div class="row-form">
+            <button class="btn btn-primary" id="admin-backup">Download JSON Backup</button>
+            <button class="btn btn-ghost" id="admin-clear-logs">Clear Activity Logs</button>
+          </div>
+        </div>
+        <div class="card"><h3>Activity Logs</h3><div id="admin-logs" class="list"></div></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="card">
+          <h3>System Settings</h3>
+          <form id="settings-form" class="row-form vertical">
+            <label>Default Bot Name<input name="default_bot_name" placeholder="GTR Bot"></label>
+            <label>Auto-Backup Enabled<select name="auto_backup"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+            <button class="btn btn-primary">Save Settings</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Server Configuration</h3>
+          <div id="server-info" class="metrics-box">—</div>
+          <p class="hint">API credentials (Render, AI, Admin password) live in render.yaml env vars. Manage them in the Render dashboard — never in this page.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
