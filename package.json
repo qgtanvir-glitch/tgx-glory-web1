@@ -1,0 +1,24 @@
+{
+  "name": "gtr-glory-bot",
+  "version": "1.0.0",
+  "description": "GTR Glory Bot — Free Fire Guild Glory Management & AI Automation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "node -e \"require('./src/db').migrate().then(()=>process.exit(0))\""
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "express-session": "^1.18.0",
+    "helmet": "^7.1.0",
+    "pg": "^8.12.0",
+    "socket.io": "^4.7.5"
+  }
+}
